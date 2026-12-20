@@ -105,7 +105,7 @@ const graph = [
       primaryImageOfPage: { "@type": "ImageObject", url: base + "img/og-tipenso.jpg", width: 1200, height: 630 },
       dateModified: today },
   ] : []),
-  { "@type": "ItemList", ...(base ? { "@id": base + "#itemlist" } : {}), name: "Idee regalo di Natale 2026: i best seller di Amazon.it", numberOfItems: ORDERED.length,
+  { "@type": "ItemList", ...(base ? { "@id": base + "#itemlist" } : {}), name: "Idee regalo per ogni occasione: i best seller di Amazon.it", numberOfItems: ORDERED.length,
     itemListElement: ORDERED.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title,
       ...(base ? { url: base + "#p-" + p.id } : {}), image: p.image })) },
 ];
@@ -117,7 +117,7 @@ const jsonld = `  <script type="application/ld+json">${JSON.stringify({ "@contex
 // ---------- Meta e anteprime social ----------
 const title = pageTitle;
 const description = pageDescription;
-const ogAlt = "Ti penso: idee regalo di Natale 2026 tra i best seller di Amazon.it";
+const ogAlt = "Ti penso: idee regalo tra i best seller di Amazon.it";
 const meta = [
   `  <meta property="og:type" content="website">`,
   `  <meta property="og:site_name" content="Ti penso">`,
