@@ -26,7 +26,7 @@ L'ordine nel file è l'ordine sul sito: i primi sei sono quelli che si vedono su
 
 ## Testi, colori e contatti: `dati/sito.json`
 
-Titolare, email, Google Analytics, titoli e descrizioni delle pagine. Per ogni occasione, `domanda` decide cosa chiede la pagina: `"budget"` oppure un elenco di persone, come `["lei", "lui"]`. Ogni occasione ha anche i suoi colori: `carta` è lo sfondo, `nastro` e `nastroScuro` il fiocco.
+Titolare, contatti (`email` per i visitatori, `emailPrivacy` per privacy e cookie), Google Analytics, titoli e descrizioni delle pagine. Per ogni occasione, `domanda` decide cosa chiede la pagina: `"budget"` oppure un elenco di persone, come `["lei", "lui"]`. Ogni occasione ha anche i suoi colori: `carta` è lo sfondo, `nastro` e `nastroScuro` il fiocco.
 
 Se cambi privacy o cookie (in `sorgenti/testi/`), aggiorna `informativaAggiornata` e `versioneConsenso`: il banner ricomparirà a tutti.
 
