@@ -1,11 +1,11 @@
 {
-  "name": "Ti penso – Idee regalo Natale 2026",
+  "name": "Ti penso – Trova un regalo",
   "short_name": "Ti penso",
   "lang": "it",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0A1F16",
-  "theme_color": "#0A1F16",
+  "background_color": "#ffc825",
+  "theme_color": "#ffc825",
   "icons": [
     { "src": "/icone/icona-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icone/icona-512.png", "sizes": "512x512", "type": "image/png" }
