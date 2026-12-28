@@ -2,7 +2,7 @@
 // scritte a mano nell'HTML (tra <!-- PRODOTTI:INIZIO --> e <!-- PRODOTTI:FINE -->):
 // - meta canonical e anteprime social (tra <!-- SEO:META:INIZIO --> e <!-- SEO:META:FINE -->)
 // - dati strutturati JSON-LD: sito, elenco prodotti e domande frequenti
-// - numero di idee nel testo in alto, robots.txt e sitemap.xml
+// - numero di idee nei testi (descrizione, testo in alto, guida), robots.txt e sitemap.xml
 //
 // Le schede e i link affiliati NON vengono toccati: si modificano solo a mano in index.html.
 //
@@ -88,6 +88,15 @@ const ORDERED = curatedOrder(PRODUCTS);
 const faqs = [...html.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>\s*<\/details>/g)]
   .map((m) => ({ q: m[1].trim(), a: m[2].replace(/<[^>]+>/g, "").trim() }));
 
+// ---------- Numero di idee nei testi (prima dei meta, che riusano la descrizione) ----------
+function setCount(re, what) {
+  if (!re.test(html)) { console.error("⚠️  Numero di idee non aggiornato: non trovo il testo in " + what); process.exitCode = 1; return; }
+  html = html.replace(re, (_, before) => before + PRODUCTS.length);
+}
+setCount(/(<meta name="description" content=")\d+(?= idee)/, "meta description");
+setCount(/(<p class="hero-lead">)\d+(?= idee)/, "testo in alto");
+setCount(/(tutte le )\d+(?= schede)/, "guida");
+
 // ---------- Dati strutturati ----------
 const base = SITE_URL || "";
 const today = new Date().toISOString().slice(0, 10);
@@ -147,7 +156,6 @@ function between(start, end, content) {
 }
 between("SEO:META:INIZIO", "SEO:META:FINE", meta);
 between("SEO:JSONLD:INIZIO", "SEO:JSONLD:FINE", jsonld);
-html = html.replace(/<p class="hero-lead">\d+ idee/, `<p class="hero-lead">${PRODUCTS.length} idee`);
 writeFileSync(page, html);
 
 // ---------- robots.txt e sitemap.xml ----------
