@@ -66,19 +66,19 @@
   ],
 
   "occasioni": [
-    { "id": "san-valentino", "nome": "San Valentino", "elenco": "idee per San Valentino", "mancano": "a San Valentino", "quando": "02-14", "carta": "#ffb3c6", "nastro": "#d81e3a", "nastroScuro": "#ad1029", "h1": "Regali di San Valentino",
+    { "id": "san-valentino", "domanda": ["lei", "lui"], "nome": "San Valentino", "elenco": "idee per San Valentino", "mancano": "a San Valentino", "quando": "02-14", "carta": "#ffb3c6", "nastro": "#d81e3a", "nastroScuro": "#ad1029", "h1": "Regali di San Valentino",
       "titolo": "Regali di San Valentino per lei e per lui | Ti penso",
       "descrizione": "Idee regalo per San Valentino, per lei e per lui: profumi, gioielli e fiori LEGO che non appassiscono, scelti tra i più venduti di Amazon.it.",
       "testo": "Profumi, gioielli e fiori che non appassiscono. Ordina qualche giorno prima: il 14 febbraio non aspetta." },
-    { "id": "festa-del-papa", "nome": "Festa del papà", "elenco": "idee per la Festa del papà", "mancano": "alla Festa del papà", "quando": "03-19", "carta": "#8fd0ff", "nastro": "#1546a0", "nastroScuro": "#0d3178", "h1": "Regali per la Festa del papà",
+    { "id": "festa-del-papa", "domanda": "budget", "nome": "Festa del papà", "elenco": "idee per la Festa del papà", "mancano": "alla Festa del papà", "quando": "03-19", "carta": "#8fd0ff", "nastro": "#1546a0", "nastroScuro": "#0d3178", "h1": "Regali per la Festa del papà",
       "titolo": "Regali per la Festa del papà | Ti penso",
       "descrizione": "Idee regalo per la Festa del papà, il 19 marzo: orologi, coltellini, profumi e kit per il whisky scelti tra i più venduti di Amazon.it.",
       "testo": "Per il 19 marzo: qualcosa che userà ogni giorno, al posto della solita cravatta." },
-    { "id": "festa-della-mamma", "nome": "Festa della mamma", "elenco": "idee per la Festa della mamma", "mancano": "alla Festa della mamma", "quando": "seconda domenica di maggio", "carta": "#ffbd8a", "nastro": "#a3246e", "nastroScuro": "#7d1652", "h1": "Regali per la Festa della mamma",
+    { "id": "festa-della-mamma", "domanda": "budget", "nome": "Festa della mamma", "elenco": "idee per la Festa della mamma", "mancano": "alla Festa della mamma", "quando": "seconda domenica di maggio", "carta": "#ffbd8a", "nastro": "#a3246e", "nastroScuro": "#7d1652", "h1": "Regali per la Festa della mamma",
       "titolo": "Regali per la Festa della mamma | Ti penso",
       "descrizione": "Idee regalo per la Festa della mamma: cofanetti, gioielli, borse e oggetti per la casa scelti tra i più venduti di Amazon.it.",
       "testo": "Cade la seconda domenica di maggio. I fiori vanno sempre bene, questi durano di più." },
-    { "id": "natale", "nome": "Natale", "elenco": "idee per Natale", "mancano": "a Natale", "quando": "12-25", "carta": "#a9dcb8", "nastro": "#c4162f", "nastroScuro": "#970d20", "h1": "Regali di Natale",
+    { "id": "natale", "domanda": ["lei", "lui", "bambini", "tech", "gaming", "casa", "fuori"], "nome": "Natale", "elenco": "idee per Natale", "mancano": "a Natale", "quando": "12-25", "carta": "#a9dcb8", "nastro": "#c4162f", "nastroScuro": "#970d20", "h1": "Regali di Natale",
       "titolo": "Regali di Natale per tutta la famiglia | Ti penso",
       "descrizione": "Idee regalo di Natale per lei, per lui, per i bambini e per la casa, scelte tra i più venduti di Amazon.it. Filtra per persona e budget.",
       "testo": "Un’idea per ognuno sotto l’albero. Controlla la consegna stimata su Amazon prima di ordinare." }

@@ -4,7 +4,7 @@
 const DATI = __DATI__; // generato da strumenti/genera.mjs
 const $ = (id) => document.getElementById(id);
 const leggi = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
-const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* memoria non disponibile */ } };
+const scrivi = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 
 let timer;
 const avviso = (testo) => {
@@ -14,10 +14,17 @@ const avviso = (testo) => {
 
 /* ---------- Lista dei preferiti (stessa memoria del sito precedente) ---------- */
 const CHIAVE = "tipenso-lista";
-const salvata = leggi(CHIAVE);
-let lista = (Array.isArray(salvata) ? salvata : []).filter((id) => DATI.ids.includes(id));
-const contaLista = () => { $("n").textContent = lista.length; };
-contaLista();
+let salvati = [], lista = [], memoria = true; // "salvati" tiene anche i prodotti nascosti: se tornano, tornano nella lista
+function rileggiLista() {
+  if (memoria) { const v = leggi(CHIAVE); salvati = Array.isArray(v) ? v : []; }
+  lista = salvati.filter((id) => DATI.ids.includes(id));
+  $("n").textContent = lista.length;
+}
+let aggiornaIdee = () => {};
+rileggiLista();
+// La lista può cambiare in un'altra scheda, o prima di tornare indietro a questa pagina
+addEventListener("storage", (e) => { if (!e.key || e.key === CHIAVE) { rileggiLista(); aggiornaIdee(); } });
+addEventListener("pageshow", (e) => { if (e.persisted) { rileggiLista(); aggiornaIdee(); } });
 
 /* ---------- Idee ---------- */
 const griglia = $("grid");
@@ -54,8 +61,8 @@ if (griglia) {
     if (stato.vista === "mia") return "La mia lista";
     if (stato.vista === "condivisa") return "Una lista per te";
     const p = DATI.per.find((x) => x.id === stato.per), b = DATI.budget.find((x) => x.id === stato.budget);
-    if (p) return p.elenco + (b ? ", " + b.elenco : "");
-    return b ? (home ? "Regali " + b.elenco : titoloBase + ", " + b.elenco) : titoloBase;
+    if (!home) return [titoloBase, p && p.elenco[0].toLowerCase() + p.elenco.slice(1), b && b.elenco].filter(Boolean).join(", ");
+    return p ? p.elenco + (b ? ", " + b.elenco : "") : b ? "Regali " + b.elenco : titoloBase;
   }
 
   function mostra() {
@@ -104,9 +111,11 @@ if (griglia) {
   griglia.addEventListener("click", (e) => {
     const cuore = e.target.closest(".heart");
     if (!cuore) return;
-    const id = cuore.closest(".card").id.slice(2), aggiungi = !lista.includes(id);
-    lista = aggiungi ? [...lista, id] : lista.filter((x) => x !== id);
-    scrivi(CHIAVE, lista); contaLista();
+    const id = cuore.closest(".card").id.slice(2), aggiungi = cuore.getAttribute("aria-pressed") !== "true";
+    rileggiLista();
+    salvati = salvati.filter((x) => x !== id).concat(aggiungi ? id : []);
+    memoria = scrivi(CHIAVE, salvati);
+    rileggiLista();
     cuore.setAttribute("aria-pressed", aggiungi);
     avviso(aggiungi ? "Salvato nella lista" : "Tolto dalla lista");
     if (stato.vista === "mia") mostra();
@@ -131,6 +140,7 @@ if (griglia) {
   }
   addEventListener("hashchange", () => { if (/^#(lista|privacy|cookie|p-.+)$/.test(location.hash)) daIndirizzo(); });
   daIndirizzo();
+  aggiornaIdee = mostra;
 }
 
 /* ---------- Prossima ricorrenza: calcolata sul giorno di chi visita ---------- */

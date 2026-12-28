@@ -55,6 +55,11 @@ if (errori.length) ferma(errori);
 const vecchi = PRODOTTI.filter((p) => (oggi - new Date(p.controllato + "T12:00:00Z")) / 864e5 > SITO.avvisaPrezziDopoGiorni);
 if (vecchi.length) avvisi.push(`${vecchi.length} prezzi non controllati da più di ${SITO.avvisaPrezziDopoGiorni} giorni: ${vecchi.slice(0, 5).map((p) => p.nome).join(", ")}${vecchi.length > 5 ? "…" : ""}`);
 
+SITO.occasioni.forEach((o) => {
+  const ok = o.domanda === "budget" || (Array.isArray(o.domanda) && o.domanda.every((x) => SITO.per.some((g) => g.id === x)));
+  if (!ok) ferma([`dati/sito.json, ${o.nome}: "domanda" deve essere "budget" oppure un elenco tra ${SITO.per.map((g) => g.id).join(", ")}`]);
+});
+
 /* ---------- Pezzi comuni ---------- */
 const BASE = SITO.indirizzo;
 const CSS = leggi("sorgenti/stile.css").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\n\s*/g, "\n").replace(/\n+/g, "\n").trim();
@@ -104,7 +109,7 @@ function elenco(lista, titolo, quante, subito) {
   const meno = lista.reduce((m, p) => (p.controllato < m ? p.controllato : m), lista[0].controllato);
   const restano = lista.length - quante;
   return `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${usati.map((d) => `<symbol id="d-${d}" viewBox="0 0 100 100">${DISEGNI[d]}</symbol>`).join("")}</svg>
-<main class="ideas" id="idee"><div class="in">
+<section class="ideas" id="idee" aria-labelledby="title"><div class="in">
 <div class="top"><div><h2 id="title" tabindex="-1">${esc(titolo)}</h2><p id="sub" aria-live="polite">${idee(lista.length)}</p></div><div class="acts"><button class="link" id="share" type="button" hidden>Condividi la lista</button><button class="link" id="reset" type="button" hidden>Ricomincia</button></div></div>
 <p class="empty" id="empty" hidden>La lista è vuota. Tocca il cuore su un regalo per salvarlo qui.</p>
 <div class="grid" id="grid" data-passo="${quante}">
@@ -112,7 +117,7 @@ ${lista.map((p, i) => scheda(p, i, quante, subito)).join("\n")}
 </div>
 <button class="more" id="more" type="button"${restano > 0 ? "" : " hidden"}>Mostra altre ${Math.min(quante, Math.max(restano, 0))}</button>
 <p class="note">Fasce di prezzo indicative, controllate il ${data(meno)}: prezzo e disponibilità aggiornati sono su Amazon. Se compri dai nostri link riceviamo una piccola commissione, per te il prezzo non cambia.</p>
-</div></main>`;
+</div></section>`;
 }
 
 function pagina({ percorso, titolo, descrizione, h1, testo = "", cartellino = "", corpo, colori, home, noindex, dati = [] }) {
@@ -151,19 +156,21 @@ ${noindex ? '<meta name="robots" content="noindex">' : `<meta name="robots" cont
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/font/gabarito-1.woff2" as="font" type="font/woff2" crossorigin>
 <style>${CSS}</style>
-<noscript><style>.card[hidden]{display:flex!important}.more,.heart,.go,button[data-preferenze],fieldset:has(button){display:none!important}</style></noscript>
+<noscript><style>.card[hidden]{display:flex!important}.more,.heart,button[data-preferenze],fieldset:has(button){display:none!important}</style></noscript>
 ${grafo}
 </head>
 <body${home ? " data-home" : ""}>
 <a class="skip" href="#idee">Vai al contenuto</a>
+<header><div class="in"><a class="logo" href="/">Ti penso</a><a class="mine" href="/#lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.600 2 8.300A5.300 5.300 0 0 1 12 6a5.300 5.300 0 0 1 10 2.300C22 14.600 12 21 12 21z"/></svg>La mia lista <span id="n">0</span></a></div></header>
+<main>
 <div class="gift${cartellino ? "" : " basso"}">
 <i class="h"></i><i class="v"></i>
 ${FIOCCO}
 <div class="in">
-<header><a class="logo" href="/">Ti penso</a><a class="mine" href="/#lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S2 14.600 2 8.300A5.300 5.300 0 0 1 12 6a5.300 5.300 0 0 1 10 2.300C22 14.600 12 21 12 21z"/></svg>La mia lista <span id="n">0</span></a></header>
 <div class="hero"><h1>${esc(h1)}</h1>${testo ? `<p class="lead">${esc(testo)}</p>` : ""}${cartellino ? `<div class="tag">${cartellino}</div>` : ""}</div>
 </div></div>
 ${corpo}
+</main>
 ${PIEDE}
 <script>${JS}</script>
 </body>
@@ -201,16 +208,17 @@ function paginaRegali(voce, percorso, lista, cartellino, colori) {
   if (lista.length < 4) avvisi.push(`pagina ${percorso}: solo ${idee(lista.length)}`);
   scrivi(percorso, pagina({ ...voce, percorso, cartellino, colori, corpo: elenco(lista, voce.elenco[0].toUpperCase() + voce.elenco.slice(1), 12, 2), dati: [comeElenco(lista, BASE + percorso)] }));
 }
-const PER_CHI = (lista) => domanda("Per chi è?", "per", SITO.per.filter((g) => lista.some((p) => p.per.includes(g.id))));
-SITO.per.forEach((g) => paginaRegali(g, g.pagina, PRODOTTI.filter((p) => p.per.includes(g.id)), domanda("Quanto vuoi spendere?", "budget", SITO.budget)));
+const QUANTO = domanda("Quanto vuoi spendere?", "budget", SITO.budget);
+const PER_CHI = (lista, solo) => domanda("Per chi è?", "per", SITO.per.filter((g) => (!solo || solo.includes(g.id)) && lista.some((p) => p.per.includes(g.id))));
+SITO.per.forEach((g) => paginaRegali(g, g.pagina, PRODOTTI.filter((p) => p.per.includes(g.id)), QUANTO));
 SITO.budget.forEach((b) => { const l = PRODOTTI.filter((p) => fascia(p) === b); paginaRegali(b, b.pagina, l, PER_CHI(l)); });
-SITO.occasioni.forEach((o) => { const l = PRODOTTI.filter((p) => p.occasioni.includes(o.id)); paginaRegali(o, o.id, l, PER_CHI(l), o); });
+SITO.occasioni.forEach((o) => { const l = PRODOTTI.filter((p) => p.occasioni.includes(o.id)); paginaRegali(o, o.id, l, o.domanda === "budget" ? QUANTO : PER_CHI(l, o.domanda), o); });
 
-const testo = (nome) => `<main class="text" id="idee"><div class="in">${leggi(`sorgenti/testi/${nome}.html`).replace(/\{\{(\w+)\}\}/g, (_, k) => { if (SITO[k] === undefined) ferma([`sorgenti/testi/${nome}.html usa {{${k}}}, che non c'è in dati/sito.json`]); return esc(SITO[k]); })}</div></main>`;
+const testo = (nome) => `<div class="text" id="idee"><div class="in">${leggi(`sorgenti/testi/${nome}.html`).replace(/\{\{(\w+)\}\}/g, (_, k) => { if (SITO[k] === undefined) ferma([`sorgenti/testi/${nome}.html usa {{${k}}}, che non c'è in dati/sito.json`]); return esc(SITO[k]); })}</div></div>`;
 scrivi("come-funziona", pagina({ percorso: "come-funziona", titolo: "Come funziona Ti penso", descrizione: "Come scegliamo le idee regalo, come funzionano i prezzi, i link affiliati e la lista dei preferiti di Ti penso.", h1: "Come funziona", corpo: testo("come-funziona") }));
 scrivi("privacy", pagina({ percorso: "privacy", titolo: "Informativa sulla privacy | Ti penso", descrizione: "Quali dati vengono trattati quando visiti Ti penso e quali sono i tuoi diritti.", h1: "Informativa sulla privacy", corpo: testo("privacy") }));
 scrivi("cookie", pagina({ percorso: "cookie", titolo: "Cookie policy | Ti penso", descrizione: "Quali cookie usa Ti penso e come cambiare la tua scelta sulle statistiche.", h1: "Cookie policy", corpo: testo("cookie") }));
-scrivi("404", pagina({ percorso: "404", noindex: true, titolo: "Pagina non trovata | Ti penso", descrizione: "", h1: "Questa pagina non c’è", testo: "Le idee regalo però sono tutte qui.", corpo: '<main class="text" id="idee"><div class="in"><a class="go" href="/" style="max-width:320px">Trova un regalo</a></div></main>' }), false);
+scrivi("404", pagina({ percorso: "404", noindex: true, titolo: "Pagina non trovata | Ti penso", descrizione: "", h1: "Questa pagina non c’è", testo: "Le idee regalo però sono tutte qui.", corpo: '<div class="text" id="idee"><div class="in"><a class="go" href="/" style="max-width:320px">Trova un regalo</a></div></div>' }), false);
 
 writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${BASE}sitemap.xml\n`);
 writeFileSync(join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${mappa.map((u) => `  <url><loc>${BASE}${u}</loc></url>`).join("\n")}\n</urlset>\n`);
